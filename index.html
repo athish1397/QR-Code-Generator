@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>QR Code Generator</title>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #141e30, #243b55);
+}
+
+.container {
+    background: white;
+    padding: 35px;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+}
+
+h1 {
+    color: #243b55;
+    margin-bottom: 10px;
+}
+
+p {
+    color: #666;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid #ddd;
+    border-radius: 10px;
+    font-size: 16px;
+    margin-bottom: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 10px;
+    background: #243b55;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    margin-bottom: 12px;
+}
+
+button:hover {
+    background: #141e30;
+}
+
+#qrBox {
+    display: none;
+    margin: 20px auto;
+    padding: 15px;
+    background: white;
+    width: fit-content;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+#qrcode img, #qrcode canvas {
+    margin: auto;
+}
+
+#message {
+    color: #d33;
+    font-size: 14px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>QR Code Generator</h1>
+
+    <p>Generate your own QR code instantly!</p>
+
+    <input
+        type="text"
+        id="qrText"
+        placeholder="Enter text or website URL"
+    >
+
+    <button onclick="generateQR()">
+        Generate QR Code
+    </button>
+
+    <div id="qrBox">
+        <div id="qrcode"></div>
+    </div>
+
+    <button id="downloadBtn"
+        onclick="downloadQR()"
+        style="display:none;">
+        Download QR Code
+    </button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+
+let qrCode = null;
+
+function generateQR() {
+
+    const text = document.getElementById("qrText").value.trim();
+
+    const qrContainer = document.getElementById("qrcode");
+    const qrBox = document.getElementById("qrBox");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const message = document.getElementById("message");
+
+    message.textContent = "";
+
+    if (text === "") {
+        message.textContent = "Please enter some text or URL!";
+        qrBox.style.display = "none";
+        downloadBtn.style.display = "none";
+        return;
+    }
+
+    if (typeof QRCode === "undefined") {
+        message.textContent = "QR library not loaded. Check your internet connection.";
+        return;
+    }
+
+    qrContainer.innerHTML = "";
+
+    qrBox.style.display = "block";
+
+    try {
+        qrCode = new QRCode(qrContainer, {
+            text: text,
+            width: 200,
+            height: 200,
+            colorDark: "#000000",
+            colorLight: "#ffffff",
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        downloadBtn.style.display = "block";
+
+    } catch (error) {
+        qrBox.style.display = "none";
+        message.textContent = "Unable to generate QR code!";
+        console.error(error);
+    }
+}
+
+function downloadQR() {
+
+    const qrContainer = document.getElementById("qrcode");
+
+    const canvas = qrContainer.querySelector("canvas");
+    const image = qrContainer.querySelector("img");
+
+    let imageURL;
+
+    if (canvas) {
+        imageURL = canvas.toDataURL("image/png");
+    } else if (image && image.src) {
+        imageURL = image.src;
+    } else {
+        alert("Please generate a QR code first!");
+        return;
+    }
+
+    const link = document.createElement("a");
+
+    link.href = imageURL;
+    link.download = "MyQRCode.png";
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+</script>
+
+</body>
+</html>
